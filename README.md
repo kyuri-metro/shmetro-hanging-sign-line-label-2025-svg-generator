@@ -59,6 +59,6 @@ const svg = generateHangingSignLineLabel2025Svg({
 
 ## 参考资料
 
-- 模板见 [docs/22-only-sign.svg](docs/22-only-sign.svg)、[docs/2-13-22-sign.svg](docs/2-13-22-sign.svg)
+- [docs/22-only-sign.svg](docs/22-only-sign.svg)、[docs/2-13-22-sign.svg](docs/2-13-22-sign.svg) 两张参考图描摹自上海市《城市轨道交通导向标识系统设计规范（征求意见稿）（2025）》图 10
 - 该目录仅用于仓库留档和人工比对，不参与运行时引用；已加入 `.npmignore`
 - 线路号方块：[`@kyuri-metro/shmetro-line-id-block-2025-svg-generator`](https://www.npmjs.com/package/@kyuri-metro/shmetro-line-id-block-2025-svg-generator)
