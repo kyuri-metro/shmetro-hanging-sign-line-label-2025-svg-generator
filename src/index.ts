@@ -19,6 +19,10 @@ export type HangingSignLineLabel2025Props = {
   latinFontFamily?: string
   /** 一条或多条线路号（0–99），从左到右排列。 */
   lineNumbers: Array<string | number>
+  /**
+   * 为各方块向内侧绘制白边（不增加方块长宽）；边宽为方块高度 a 的 0.025 倍。
+   */
+  whiteBorder?: boolean
 }
 
 export const HANGING_SIGN_LINE_LABEL_BASE_HEIGHT = 1000
@@ -26,6 +30,8 @@ export const HANGING_SIGN_LINE_LABEL_BASE_HEIGHT = 1000
 export const HANGING_SIGN_LINE_LABEL_SINGLE_BASE_WIDTH = 2400
 /** 方块高度记为 a；相邻方块间距为 0.15a。 */
 export const HANGING_SIGN_BLOCK_GAP_RATIO = 0.15
+/** 方块高度记为 a；开启白边时内侧白边宽度为 0.025a。 */
+export const HANGING_SIGN_WHITE_BORDER_RATIO = 0.025
 export const HANGING_SIGN_ZH_LABEL = '号线'
 export const HANGING_SIGN_EN_LINE_PREFIX = 'Line '
 export const DEFAULT_HANGING_SIGN_LATIN_FONT_FAMILY = 'Arial, Helvetica, sans-serif'
@@ -142,6 +148,14 @@ function nestLineIdBlockSvg(svg: string, x: number, y: number) {
   return svg.replace('<svg', `<svg x="${x}" y="${y}"`)
 }
 
+/** evenodd：外矩形 − 内矩形，仅填充内侧边框带，不扩大外轮廓。 */
+function whiteBorderMarkup(x: number, width: number, height: number, border: number) {
+  const innerW = width - 2 * border
+  const innerH = height - 2 * border
+
+  return `<path fill="#fff" fill-rule="evenodd" d="M${x},0h${width}v${height}h${-width}zM${x + border},${border}h${innerW}v${innerH}h${-innerW}z"/>`
+}
+
 function formatEnLineLabel(
   lines: ParsedLine[],
   enX: number,
@@ -189,6 +203,7 @@ export function generateHangingSignLineLabel2025Svg({
   height = HANGING_SIGN_LINE_LABEL_BASE_HEIGHT,
   latinFontFamily = DEFAULT_HANGING_SIGN_LATIN_FONT_FAMILY,
   lineNumbers,
+  whiteBorder = false,
 }: HangingSignLineLabel2025Props) {
   const parsed = parseLineNumbers(lineNumbers)
 
@@ -210,18 +225,25 @@ export function generateHangingSignLineLabel2025Svg({
   const width = (baseWidth / HANGING_SIGN_LINE_LABEL_BASE_HEIGHT) * height
   const zhX = layout.blocksEndX + ZH_X_AFTER_BLOCKS
   const enX = zhX + EN_X_AFTER_ZH
+  const a = HANGING_SIGN_LINE_LABEL_BASE_HEIGHT
+  const border = whiteBorder ? a * HANGING_SIGN_WHITE_BORDER_RATIO : 0
 
   const blockMarkup = layout.blocks
-    .map(({ line, x }, index) => {
+    .map(({ line, x, width: blockWidth }, index) => {
       const color = colors?.[index]
       const badge = generateLineIdBlock2025Svg({
         background: color?.background,
         foreground: color?.foreground,
-        height: HANGING_SIGN_LINE_LABEL_BASE_HEIGHT,
+        height: a,
         lineNumber: line.lineString,
       })
+      const nested = nestLineIdBlockSvg(badge, x, 0)
 
-      return nestLineIdBlockSvg(badge, x, 0)
+      if (!whiteBorder) {
+        return nested
+      }
+
+      return `${nested}${whiteBorderMarkup(x, blockWidth, a, border)}`
     })
     .join('')
 

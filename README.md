@@ -12,11 +12,13 @@
 - `lineNumbers`：线路号数组，每项 0–99，从左到右排列
 - `height`（默认 1000；画布高度为 a，宽度按内容与尾部留白比例缩放）
 - `colors`（可选）：与 `lineNumbers` **等长**的 `{ foreground, background }[]`；省略则各方块按线路号走官方色板；长度不一致时返回空字符串
+- `whiteBorder`（可选，默认 `false`）：为各方块向内侧绘制白边，边宽 **0.025a**，不增加方块长宽
 - `latinFontFamily` / `cjkFontFamily`（整牌共用）
 
 布局约定（v1）：
 
 - 相邻方块间距为 **0.15a**（a = 方块高度）
+- 开启白边时内侧白边宽度为 **0.025a**
 - 英文列表中逗号的 `letter-spacing`：**后接号码以 `1` 起首为 -85，其余为 -60**（相对字号 315 的模板值）
 
 ## 使用例
@@ -31,6 +33,7 @@ import { generateHangingSignLineLabel2025Svg } from '@kyuri-metro/shmetro-hangin
 const svg = generateHangingSignLineLabel2025Svg({
   lineNumbers: [2, 13, 22],
   height: 1000,
+  whiteBorder: true,
 })
 
 document.body.innerHTML = svg
